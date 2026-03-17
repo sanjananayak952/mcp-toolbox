@@ -1,22 +1,28 @@
 from pathlib import Path
+from fastapi import params
 
-query = input("Enter file name:")
+def register(mcp):
+    @mcp.tool(name="File_search")
+    def file_search_tool(query, search_path):
+        "Search files in a directory"
+        query = params.get("query")
+        if not query:
+            return {"error": "Parameter 'query' is required."}
 
-def find_files(query, search_path):
-    search_path = Path(search_path)
-    matched_files = [file for file in search_path.rglob(query)]
-    return matched_files
+        search_path = params.get(
+            "search_path", 
+            r"C:\Users\Shaurya KulBhragoo\OneDrive - Xebia"
+        )
+        search_path = Path(search_path)
 
-search_path = r"C:\Users\Shaurya KulBhragoo\OneDrive - Xebia"  
+        matched_files = [file for file in search_path.rglob(query)]
 
-matched_files = find_files(query, search_path)
+        if matched_files:
+            return [str(f) for f in matched_files]
+        else:
+            return []
 
-if matched_files:
-    print(f"\nFound files: {matched_files}\n")
-    for i, f in enumerate(matched_files, 1):
-        print(f"{i}. {f}")
-else:
-    print("No files found")
+
 
 
  

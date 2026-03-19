@@ -1,88 +1,60 @@
-# from langchain_openai import ChatOpenAI
-# from langchain.agents import create_agent
-# from langchain_core.tools import tool
-# import requests
-# from jinja2 import Environment, FileSystemLoader
-
-# from dotenv import load_dotenv
-# import os
-
-# load_dotenv()
-
-# api_key=os.getenv("OPENAI_API_KEY")
-
-# llm = ChatOpenAI(model="gpt-4o-mini", api_key=api_key)
-
-# @tool
-# def query_tool(query: str) -> str:
-#     """
-#     Sends a query to the backend server (which has MCP tools)
-#     and returns the response.
-#     """
-#     SERVER_URL = "http://127.0.0.1:8000"
-#     # try:
-#     #     response = requests.post(SERVER_URL, json={"query": query})
-#     #     if response.status_code == 200:
-#     #         return response.json().get("answer", "No answer received")
-#     #     else:
-#     #         return f"Server error: {response.status_code}"
-#     # except Exception as e:
-#     #     return f"Request failed: {e}"
-    
-#     tools = [query_tool]
-
-#     agent = create_agent(model=llm,
-#                         tools=tools, 
-#                         system_prompt="You are an intelligent assisstant that answers user questions based on the input query by accessing the tools present in the server")
-
-#     result = agent.invoke("query")
-
-#     return result
-
-from langchain_openai import ChatOpenAI
-from langchain.agents import create_agent
-from langchain_core.tools import tool
-import requests
-from jinja2 import Environment, FileSystemLoader
-from dotenv import load_dotenv
 import os
-from pathlib import Path
-
-# env = Environment(loader=FileSystemLoader("../prompts"))
-env = Environment(loader=FileSystemLoader(str(Path(__file__).parent / "prompts")))
+from dotenv import load_dotenv
 
 load_dotenv()
-
-api_key=os.getenv("OPENAI_API_KEY")
-
-llm = ChatOpenAI(model="gpt-4o-mini", api_key=api_key)
-
-# query=input("enter your query")
-
-@tool
-def query_tool(query: str) -> str:
-    """
-    Sends a query to the backend server (which has MCP tools)
-    and returns the response.
-    """
-    SERVER_URL = "http://127.0.0.1:8000/mcp"
-
-    try:
-        response = requests.post(SERVER_URL, json={"query": query})
-        return response.json().get("answer", "No answer")
-    except Exception as e:
-        return f"Error: {e}"
-
-tools = [query_tool]
-tool_info = [{"name": t.name, "description": t.description} for t in tools]
-
-# Jinja system prompt
-system_prompt = env.get_template("system_prompt.jinja2").render()
-
-agent = create_agent(model=llm,
-                    tools=tools, 
-                    system_prompt=system_prompt)
+import asyncio
+from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain.agents import create_agent
 
 
+# Initialize client globally
+
+TOOL_URL = os.getenv("TOOLS_BASE_URL")
 
 
+async def chatbot(message):
+
+    client = MultiServerMCPClient(
+        {
+            "MCP_server": {
+                "url": "http://127.0.0.1:8000/mcp",
+                "transport": "streamable-http",
+            }
+        }
+    )
+    tools = await client.get_tools()
+    print([t.name for t in tools])
+    # print(tools)
+    agent = create_agent("openai:gpt-4o-mini", tools)
+
+    result = await agent.ainvoke({"messages": message})
+
+    # Inspect each message in the chain
+    for msg in result["messages"]:
+        msg_type = msg.__class__.__name__
+
+        if msg_type == "HumanMessage":
+            print(f"[USER]: {msg.content}")
+
+        elif msg_type == "AIMessage":
+            if msg.tool_calls:
+                # Agent decided to call a tool
+                for tc in msg.tool_calls:
+                    print(f"[TOOL CALL]: {tc['name']} → args: {tc['args']}")
+                    print(f"[AI RESPONSE]: {msg.content}")
+            else:
+                print(f"[AI FINAL]: {msg.content}")
+
+        elif msg_type == "ToolMessage":
+            # This is the result returned from your MCP tool
+            print(f"[TOOL RESULT] ({msg.name}): {msg.content[:200]}...")
+
+    ai_messages = [m for m in result["messages"] if m.__class__.__name__ == "AIMessage"]
+    return ai_messages[-1].content
+
+
+if __name__ == "__main__":
+    message = "get me all the workout types from the database"
+    x = asyncio.run(chatbot(message=message))
+    print(x)
+ 

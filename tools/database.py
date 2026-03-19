@@ -5,17 +5,19 @@ from jinja2 import Environment, FileSystemLoader
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
 from pathlib import Path
-
+from initialize_server import mcp
 load_dotenv()
-mcp = FastMCP("mcp_toolbox")
+
 
 # Initialize OpenAI client
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-env = Environment(loader=FileSystemLoader(str(Path(__file__).parent / "prompts")))
+env = Environment(loader=FileSystemLoader(str(r"C:\Users\Shaurya KulBhragoo\OneDrive - Xebia\mcp_toolbox\prompts")))
 
 
-@mcp.tool(name="Database_tool")
+    
+
+
 def get_connection():
     conn = psycopg2.connect(
         host=os.getenv("DB_HOST"),
@@ -53,7 +55,7 @@ def generate_sql(question: str):
 
     return sql_query
 
-
+@mcp.tool(name = "database-tool")
 def tool(question: str):
     """Query the database using natural language"""
 
@@ -85,14 +87,14 @@ def tool(question: str):
 
 
 # testing of tool
-# if __name__ == "__main__":
+if __name__ == "__main__":
 
-#     print("\n=== Database Query Tool ===\n")
+    print("\n=== Database Query Tool ===\n")
 
-#     question = input("Ask a question about the database:\n")
+    question = input("Ask a question about the database:\n")
 
-#     result = tool(question)
+    result = tool(question)
 
-#     print("\nResult:\n")
-#     print(result)
+    print("\nResult:\n")
+    print(result)
  

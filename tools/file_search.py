@@ -1,11 +1,6 @@
 from pathlib import Path
 from fastapi import params
-from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("mcp_toolbox")
-
-
-@mcp.tool(name="File_search")
 def file_search_tool(query, search_path):
     "Search file in a directory by giving file name"
     query = params.get("query")

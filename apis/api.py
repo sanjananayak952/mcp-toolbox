@@ -2,10 +2,18 @@
 from fastapi import FastAPI #FastAPI framework to create APIs.
 from pydantic import BaseModel #request validation
 from add_tools import create_tool #after add tool prompt 
-from client import agent
-from test import kill_server
+from client import chatbot
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI() #itializes API server.
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # For development, allows all origins
+    allow_credentials=True,
+    allow_methods=["*"], # Allows POST, GET, etc.
+    allow_headers=["*"], # Allows Content-Type, Authorization, etc.
+)
 
 class ToolRequest(BaseModel):
     tool_name: str
@@ -29,12 +37,9 @@ class QueryRequest(BaseModel):
     query: str
 
 @app.post("/ask")
-def ask(request: QueryRequest):
-    answer = agent.invoke({"input": request.query})
-    # return {"answer": answer}
-    x = answer.get('content')
-    print(x)
-    return {"answer": answer["messages"][-1].content}
+async def ask(request: QueryRequest):
+    answer = await chatbot(request.query)
+    return {"answer": answer}
 
 
 # @app.get("/restart_server")

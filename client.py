@@ -9,7 +9,7 @@ from langchain.agents import create_agent
 
 # Initialize client globally
 
-TOOL_URL = os.getenv("TOOLS_BASE_URL")
+SERVER_URL = os.getenv("MAIN_SERVER_URL")
 
 
 async def chatbot(message):
@@ -17,7 +17,7 @@ async def chatbot(message):
     client = MultiServerMCPClient(
         {
             "MCP_server": {
-                "url": "http://127.0.0.1:8000/mcp",
+                "url": "SERVER_URL",
                 "transport": "streamable-http",
             }
         }
@@ -53,8 +53,8 @@ async def chatbot(message):
     return ai_messages[-1].content
 
 
-if __name__ == "__main__":
-    message = "get me all the workout types from the database"
-    x = asyncio.run(chatbot(message=message))
-    print(x)
+# if __name__ == "__main__":
+#     message = "get me all the workout types from the database"
+#     x = asyncio.run(chatbot(message=message))
+#     print(x)
  

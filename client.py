@@ -17,7 +17,7 @@ async def chatbot(message):
     client = MultiServerMCPClient(
         {
             "MCP_server": {
-                "url": "SERVER_URL",
+                "url": SERVER_URL,
                 "transport": "streamable-http",
             }
         }

@@ -20,5 +20,7 @@ def summarize_text(text: str):
     """Summarize the given text clearly and concisely."""
     # prompt = load_prompt("summarizer_prompt.jinja2", text=text)
     prompt = env.get_template("summarizer_prompt.jinja2").render()
+    # if len(prompt) > 12000:
+    #     prompt = prompt[:12000]
     response = client.chat.completions.create(model="gpt-4o-mini", temperature=0, messages=[{"role": "user", "content": prompt}])
     return response.choices[0].message.content

@@ -1,7 +1,7 @@
 from pathlib import Path
 import fitz
 
-def file_search_tool(query, search_path=r"C:\Users\Shaurya KulBhragoo\OneDrive - Xebia"):
+def file_search_tool(query, search_path=r"C:\Users\Sanjana Nayak\OneDrive "):
     """
     Search files in a directory.
     If the file is a PDF, return its content.

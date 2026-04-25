@@ -28,7 +28,7 @@ def {tool_name}(input: str) -> str:
     with open(file_path, "w") as f:
         f.write(generated_code)
     
-    SERVER_PATH = r"C:\Users\Shaurya KulBhragoo\OneDrive - Xebia\mcp_toolbox\server.py"
+    SERVER_PATH = r"C:\Users\Sanjana Nayak\OneDrive\Task\mcp_toolbox\server.py"
 
     port = 8000
     kill_cmd = f"for /f \"tokens=5\" %a in ('netstat -aon ^| findstr :{port} ^| findstr /V \" 0$\" ') do taskkill /F /PID %a"

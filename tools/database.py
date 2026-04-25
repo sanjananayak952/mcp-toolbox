@@ -12,7 +12,7 @@ load_dotenv()
 # Initialize OpenAI client
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-env = Environment(loader=FileSystemLoader(str(r"C:\Users\Shaurya KulBhragoo\OneDrive - Xebia\mcp_toolbox\prompts")))
+env = Environment(loader=FileSystemLoader(str(r"C:\Users\Sanjana Nayak\OneDrive\Task\mcp_toolbox\prompts")))
 
 
     

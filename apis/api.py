@@ -4,6 +4,7 @@ from pydantic import BaseModel #request validation
 from add_tools import create_tool #after add tool prompt 
 from client import chatbot
 from fastapi.middleware.cors import CORSMiddleware
+from auth import create_token
 
 app = FastAPI() #itializes API server.
 
@@ -19,6 +20,10 @@ class ToolRequest(BaseModel):
     tool_name: str
     description: str
     code: str
+
+class TokenRequest(BaseModel):
+    role: str
+
 
 
 @app.post("/add-tool")
@@ -42,9 +47,7 @@ async def ask(request: QueryRequest):
     return {"answer": answer}
 
 
-# @app.get("/restart_server")
-# def restart_server():
-#     kill_server()
-#     print("server has been killed ")
-#     return 
- 
+@app.post("/token")
+def generate_token(req: TokenRequest):
+    token = create_token(req.role)
+    return {"token": token}
